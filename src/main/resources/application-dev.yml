@@ -1,0 +1,16 @@
+spring:
+  datasource:
+#      "src", "main", "resources", "client.db");
+#    url: jdbc:sqlite:${user.dir}/src/main/resources/client.db
+    url: jdbc:sqlite:${user.home}/.SmartTextbook/client.db
+    driver-class-name: org.sqlite.JDBC
+  profilesActive: dev
+
+baseurl: http://localhost:8090
+
+proxy:
+  # 未命中白名单时要转发到的上游服务
+  # 待修改
+  #upstream: http://127.0.0.1:8088
+  upstream: http://localhost:8090
+  #upstream: http://60.217.78.134:8090

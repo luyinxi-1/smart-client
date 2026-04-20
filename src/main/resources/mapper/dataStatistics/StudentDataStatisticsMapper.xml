@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.upc.modular.datastatistics.mapper.StudentDataStatisticsMapper">
+
+
+    <select id="countStudySessionsByTextbook" resultType="long">
+        WITH UserLogsWithPrevious AS (
+            -- 步骤1: 使用LAG窗口函数获取当前用户日志的上一条记录信息
+            SELECT
+                textbook_id,
+                add_datetime,
+                -- 按用户分区(creator)，再按时间排序，确保获取的是同一个用户的上一条记录
+                LAG(textbook_id, 1) OVER (PARTITION BY creator ORDER BY add_datetime) AS prev_textbook_id,
+                LAG(add_datetime, 1) OVER (PARTITION BY creator ORDER BY add_datetime) AS prev_add_datetime
+            FROM
+                learning_log
+            WHERE
+                creator = #{userId}
+        )
+        -- 步骤2: 筛选出符合新学习开始条件的记录并计数
+        SELECT
+            COUNT(*)
+        FROM
+            UserLogsWithPrevious
+        WHERE
+            textbook_id = #{textbookId}
+          AND (
+                prev_add_datetime IS NULL OR -- 该用户的第一条记录
+                prev_textbook_id != textbook_id OR -- 上一条是别的教材
+                -- 分别提取Epoch秒数再相减，以避免Kingbase中(timestamp-timestamp)返回bigint的问题
+                (strftime('%s', add_datetime) - strftime('%s', prev_add_datetime)) > 60
+            )
+    </select>
+</mapper>

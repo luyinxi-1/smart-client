@@ -1,0 +1,55 @@
+server:
+  port: 24763
+spring:
+  profiles:
+    active: prod
+  application:
+    name: SmartTextbookClient
+  jackson:
+    default-property-inclusion: non_null # JSON处理时忽略非空字段
+  servlet:
+    multipart:
+      max-file-size: 20GB        # 单个文件最大20GB
+      max-request-size: 20GB     # 请求总大小最大20GB
+mybatis-plus:
+  type-aliases-package: com.upc.entity # 别名扫描包
+logging:
+  level:
+    com.upc:
+
+proxy:
+  # 本服务自己处理的路径（支持 Ant 风格通配：**、*、?）
+  whitelist:
+    - /dataSync/**
+    - /sync-status/**
+    - /learning-annotations-and-labels-client/**
+    - /learning-log-client/**
+    - /learning-notes-client/**
+    - /textbook-catalog-client/**
+    - /textbook-client/**
+    - /user-login/**
+    - /clientDataSync/**
+    - /user-favorites-client/**
+    - /count-client/**
+    - /upload/**
+    - /sys-user/login
+    - /materials-textbook-mapping-client/**
+    - /teaching-materials-client/**
+    - /material-push-client/**
+    - /material-list-client/**
+    - /application-materials-manage-client/**
+    - /offline-book-client/**
+    - /ideological-material-client/**
+  alwaysLocal:
+    # Knife4j / Springfox / springdoc 常见静态资源与接口
+    - /doc.html
+    - /swagger-ui.html
+    - /swagger-ui/**
+    - /swagger-resources
+    - /swagger-resources/**
+    - /v2/api-docs
+    - /v2/api-docs/**
+    - /v3/api-docs
+    - /v3/api-docs/**
+    - /webjars/**
+    - /designer/**

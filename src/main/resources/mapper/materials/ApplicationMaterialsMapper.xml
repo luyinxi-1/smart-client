@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.upc.modular.materials.mapper.ApplicationMaterialsMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.upc.modular.materials.entity.ApplicationMaterials">
+        <id column="id" property="id" />
+        <result column="name" property="name" />
+        <result column="description" property="description" />
+        <result column="question_bank_id" property="questionBankId" />
+        <result column="status" property="status" />
+        <result column="creator" property="creator" />
+        <result column="add_datetime" property="addDatetime" />
+        <result column="operator" property="operator" />
+        <result column="operation_datetime" property="operationDatetime" />
+    </resultMap>
+    <!-- 根据ID查询应用素材详情 -->
+<!--    <select id="selectApplicationMaterialsById" resultType="com.upc.modular.materials.controller.param.vo.ApplicationMaterialsVO">
+        SELECT
+            am.id,
+            am.name,
+            am.description,
+            amtm.textbook_id AS textbookId,
+            amtm.chapter_id AS textbookCatalogId,
+            amtm.chapter_id2 AS textbookCatalogId2,
+            am.status,
+            am.creator,
+            am.add_datetime AS addDatetime,
+            am.operator,
+            am.operation_datetime AS operationDatetime,
+            (SELECT textbook_name FROM textbook WHERE id = amtm.textbook_id LIMIT 1) AS textbookName,
+            (SELECT catalog_name FROM textbook_catalog WHERE catalogue_id = amtm.chapter_id LIMIT 1) AS textbookCatalogName,
+            (SELECT COUNT(*) FROM application_materials_mapping WHERE application_material_id = am.id) AS teachingMaterialsCount,
+            (SELECT release_status FROM textbook WHERE textbook_id = amtm.textbook_id LIMIT 1) AS releaseStatus
+        FROM application_materials am
+        LEFT JOIN application_materials_textbook_mapping amtm ON am.id = amtm.application_material_id
+        WHERE am.application_materials_id = #{id}
+    </select>-->
+    <!-- 根据 application_materials_id 查询应用素材详情 -->
+    <select id="selectApplicationMaterialsById"
+            resultType="com.upc.modular.materials.controller.param.vo.ApplicationMaterialsVO">
+        SELECT
+            am.id,
+            am.application_materials_id AS applicationMaterialsId,
+            am.name,
+            am.description,
+            -- 教材业务ID：textbook.textbook_id
+            t.textbook_id        AS textbookId,
+            -- 目录业务ID：textbook_catalog.catalogue_id
+            tc.catalogue_id      AS textbookCatalogId,
+            -- 备用章节ID：直接沿用关联表里的 chapter_id2
+            amtm.chapter_id2     AS textbookCatalogId2,
+            am.status,
+            am.creator,
+            am.add_datetime      AS addDatetime,
+            am.operator,
+            am.operation_datetime AS operationDatetime,
+            -- 教材名称
+            t.textbook_name      AS textbookName,
+            -- 目录名称
+            tc.catalog_name      AS textbookCatalogName,
+            -- 【新增】目录2 名称 (通过第二次 JOIN 获取)
+            tc2.catalog_name     AS textbookCatalogName2,
+            -- 目录 UUID
+            tc.catalog_uuid      AS textbookCatalogUuId,
+            (SELECT COUNT(*)
+             FROM application_materials_mapping
+             WHERE application_material_id = am.application_materials_id) AS teachingMaterialsCount,
+            t.release_status     AS releaseStatus
+        FROM application_materials am
+                 LEFT JOIN application_materials_textbook_mapping amtm
+                           ON am.application_materials_id = amtm.application_material_id
+                 LEFT JOIN textbook t
+                           ON  t.textbook_id = amtm.textbook_id
+                 LEFT JOIN textbook_catalog tc
+                           ON tc.catalogue_id = amtm.chapter_id
+            -- 【新增】第二次关联：获取 textbookCatalogName2 (对应 amtm.chapter_id2)
+                 LEFT JOIN textbook_catalog tc2
+                           ON tc2.catalogue_id = amtm.chapter_id2
+        WHERE am.application_materials_id = #{id}
+    </select>
+
+</mapper>

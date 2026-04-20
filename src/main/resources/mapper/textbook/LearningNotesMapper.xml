@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.upc.modular.textbook.mapper.LearningNotesMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.upc.modular.textbook.entity.LearningNotes">
+        <result column="id" property="id" />
+        <result column="content" property="content" />
+        <result column="textbook_id" property="textbookId" />
+        <result column="catalogue_id" property="catalogueId" />
+        <result column="creator" property="creator" />
+        <result column="add_datetime" property="addDatetime" />
+        <result column="operator" property="operator" />
+        <result column="operation_datetime" property="operationDatetime" />
+        <result column="client_uuid" property="clientUuid" />
+        <result column="note_name" property="noteName" />
+        <result column="is_delete" property="isDelete" />
+        <result column="sync_status" property="syncStatus" />
+        <result column="position_info" property="positionInfo" />
+    </resultMap>
+
+    <select id="selectByClientUuid" resultMap="BaseResultMap">
+        SELECT * FROM learning_notes
+        WHERE client_uuid = #{clientUuid}
+          AND (is_delete = 0 OR is_delete IS NULL)
+    </select>
+
+    <select id="getPage" resultType="com.upc.modular.textbook.param.LearningNotesPageReturnParam">
+        SELECT
+        ln.*,
+        tb.textbook_name AS textbookName,
+        tc.catalog_name AS catalogName
+        FROM learning_notes ln
+        LEFT JOIN textbook tb ON ln.textbook_id = tb.textbook_id AND tb.user_id = ln.creator
+        LEFT JOIN textbook_catalog tc ON ln.catalogue_id = tc.catalogue_id AND tc.user_id = ln.creator
+        <where>
+                AND (ln.is_delete = 0 OR ln.is_delete IS NULL)
+            <if test="param.textbookName != null and param.textbookName != ''">
+                AND tb.textbook_name LIKE CONCAT('%', #{param.textbookName}, '%')
+            </if>
+            <if test="param.catalogName != null and param.catalogName != ''">
+                AND tc.catalog_name LIKE CONCAT('%', #{param.catalogName}, '%')
+            </if>
+            <if test="param.startTime != null">
+                AND ln.add_datetime &gt;= #{param.startTime}
+            </if>
+            <if test="param.endTime != null">
+                AND ln.add_datetime &lt;= #{param.endTime}
+            </if>
+        </where>
+
+        <!-- 固定按创建时间排序 -->
+        ORDER BY ln.add_datetime
+        <choose>
+            <when test="param.isAsc == 1">
+                ASC
+            </when>
+            <otherwise>
+                DESC
+            </otherwise>
+        </choose>
+    </select>
+    <select id="getMyPage" resultType="com.upc.modular.textbook.param.LearningNotesPageReturnParam">
+        SELECT
+        ln.*,
+        tb.textbook_name AS textbookName,
+        tc.catalog_name AS catalogName
+        FROM learning_notes ln
+        LEFT JOIN textbook tb ON ln.textbook_id = tb.textbook_id AND tb.user_id = ln.creator
+        LEFT JOIN textbook_catalog tc ON ln.catalogue_id = tc.catalogue_id AND tc.user_id = ln.creator
+        <where>
+                AND (ln.is_delete = 0 OR ln.is_delete IS NULL)
+            <if test="param.textbookName != null and param.textbookName != ''">
+                AND tb.textbook_name LIKE CONCAT('%', #{param.textbookName}, '%')
+            </if>
+            <if test="param.catalogName != null and param.catalogName != ''">
+                AND tc.catalog_name LIKE CONCAT('%', #{param.catalogName}, '%')
+            </if>
+            <if test="param.startTime != null">
+                AND ln.add_datetime &gt;= #{param.startTime}
+            </if>
+            <if test="param.endTime != null">
+                AND ln.add_datetime &lt;= #{param.endTime}
+            </if>
+            <if test="id != null">
+                AND ln.creator = #{id}
+            </if>
+        </where>
+        ORDER BY ln.add_datetime
+        <choose>
+            <when test="param.isAsc == 1">
+                ASC
+            </when>
+            <otherwise>
+                DESC
+            </otherwise>
+        </choose>
+    </select>
+    <!-- 查询用户有笔记的教材列表（教材中心 - 返回不重复的教材及其最新笔记） -->
+    <select id="getMyNotesTextbookCenter" resultType="com.upc.modular.textbook.param.LearningNotesPageReturnParam">
+        SELECT
+        ln.*,
+        tb.textbook_name AS textbookName,
+        tc.catalog_name AS catalogName,
+        (SELECT COUNT(*) FROM learning_notes ln_count WHERE ln_count.textbook_id = ln.textbook_id AND ln_count.creator = #{id} AND (ln_count.is_delete = 0 OR ln_count.is_delete IS NULL)) AS noteCount
+        FROM (
+        -- 获取每个教材最新的一条笔记（按添加时间倒序）
+        SELECT ln2.*
+        FROM learning_notes ln2
+        WHERE ln2.creator = #{id}
+        AND (ln2.is_delete = 0 OR ln2.is_delete IS NULL)
+        AND ln2.id IN (
+        SELECT MAX(ln3.id)
+        FROM learning_notes ln3
+        WHERE ln3.creator = #{id}
+        AND (ln3.is_delete = 0 OR ln3.is_delete IS NULL)
+        <if test="param.textbookName != null and param.textbookName != ''">
+            AND EXISTS (
+            SELECT 1 FROM textbook tb_filter
+            WHERE tb_filter.textbook_id = ln3.textbook_id
+            AND tb_filter.textbook_name LIKE CONCAT('%', #{param.textbookName}, '%')
+            )
+        </if>
+        GROUP BY ln3.textbook_id
+        )
+        ) ln
+        LEFT JOIN textbook tb ON ln.textbook_id = tb.textbook_id AND tb.user_id = ln.creator
+        LEFT JOIN textbook_catalog tc ON ln.catalogue_id = tc.catalogue_id AND tc.user_id = ln.creator
+        <where>
+            AND (ln.is_delete = 0 OR ln.is_delete IS NULL)
+            <if test="param.catalogName != null and param.catalogName != ''">
+                AND tc.catalog_name LIKE CONCAT('%', #{param.catalogName}, '%')
+            </if>
+            <if test="param.startTime != null">
+                AND ln.add_datetime &gt;= #{param.startTime}
+            </if>
+            <if test="param.endTime != null">
+                AND ln.add_datetime &lt;= #{param.endTime}
+            </if>
+        </where>
+        ORDER BY ln.add_datetime
+        <choose>
+            <when test="param.isAsc == 1">
+                ASC
+            </when>
+            <otherwise>
+                DESC
+            </otherwise>
+        </choose>
+    </select>
+
+
+</mapper>

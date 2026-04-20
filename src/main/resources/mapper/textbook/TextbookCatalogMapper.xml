@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.upc.modular.textbook.mapper.TextbookCatalogMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.upc.modular.textbook.entity.TextbookCatalog">
+        <result column="id" property="id" />
+        <result column="textbook_id" property="textbookId" />
+        <result column="catalog_name" property="catalogName" />
+        <result column="content" property="content" />
+        <result column="catalog_level" property="catalogLevel" />
+        <result column="father_catalog_id" property="fatherCatalogId" />
+        <result column="sort" property="sort" />
+        <result column="creator" property="creator" />
+        <result column="add_datetime" property="addDatetime" />
+        <result column="operator" property="operator" />
+        <result column="operation_datetime" property="operationDatetime" />
+    </resultMap>
+    <resultMap id="IdTextbookCatalogResultMap" type="com.upc.modular.textbook.entity.IdTextbookCatalog" extends="BaseResultMap">
+        <!-- 在这里添加子类独有的字段映射 -->
+        <result column="catalogue_id" property="catalogueId" />
+        <result column="user_id" property="userId" />
+    </resultMap>
+
+
+    <!-- 实现自定义的批量插入方法 -->
+    <insert id="insertBatchWithUserId" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO textbook_catalog (
+        <!-- 1. 移除了 id 字段，让数据库自动生成本地主键 -->
+        textbook_id,
+        catalog_name,
+        content,
+        catalog_level,
+        father_catalog_id,
+        sort,
+        creator,
+        add_datetime,
+        operator,
+        operation_datetime,
+        catalog_uuid,
+
+        <!-- 2. 新增的两个字段 -->
+        catalogue_id,
+        user_id
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            <!-- 1. 移除了 #{item.id} -->
+            #{item.textbookId},
+            #{item.catalogName},
+            #{item.content},
+            #{item.catalogLevel},
+            #{item.fatherCatalogId},
+            #{item.sort},
+            #{item.creator},
+            #{item.addDatetime},
+            #{item.operator},
+            #{item.operationDatetime},
+            #{item.catalogUuid},
+
+            <!-- 2. 对应的新增属性 -->
+            #{item.catalogueId}, <!-- 对应 IdTextbookCatalog 中的 catalogueId -->
+            #{item.userId}       <!-- 对应 IdTextbookCatalog 中的 userId -->
+            )
+        </foreach>
+    </insert>
+<!--    &lt;!&ndash; 实现自定义的批量插入方法 &ndash;&gt;
+    <insert id="insertBatchWithUserId">
+        INSERT INTO textbook_catalog (
+        id, textbook_id, catalog_name, content, catalog_level,
+        father_catalog_id, sort, creator, add_datetime, operator,
+        operation_datetime, catalog_uuid, user_id
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.id}, #{item.textbookId}, #{item.catalogName}, #{item.content}, #{item.catalogLevel},
+            #{item.fatherCatalogId}, #{item.sort}, #{item.creator}, #{item.addDatetime}, #{item.operator},
+            #{item.operationDatetime}, #{item.catalogUuid}, #{item.userId}
+            )
+        </foreach>
+    </insert>-->
+
+    <!-- 实现自定义的批量插入方法 -->
+    <update id="updateBatchById">
+        UPDATE textbook_catalog
+        SET
+        textbook_id = #{item.textbookId},
+        catalog_name = #{item.catalogName},
+        content = #{item.content},
+        catalog_level = #{item.catalogLevel},
+        father_catalog_id = #{item.fatherCatalogId},
+        sort = #{item.sort},
+        creator = #{item.creator},
+        add_datetime = #{item.addDatetime},
+        operator = #{item.operator},
+        operation_datetime = #{item.operationDatetime},
+        catalog_uuid = #{item.catalogUuid},
+        catalogue_id = #{item.catalogueId},
+        user_id = #{item.userId}
+        WHERE id = #{item.id} <!-- 通过 catalog_uuid 进行更新 -->
+    </update>
+
+</mapper>

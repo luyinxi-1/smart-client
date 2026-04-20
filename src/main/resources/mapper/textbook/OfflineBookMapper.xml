@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.upc.modular.textbook.mapper.OfflineBookMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.upc.modular.textbook.entity.OfflineBook">
+        <id column="id" property="id" />
+        <result column="book_name" property="bookName" />
+        <result column="import_path" property="importPath" />
+        <result column="index_url" property="indexUrl" />
+        <result column="cover_image" property="coverImage" />
+        <result column="author_name" property="authorName" />
+        <result column="description" property="description" />
+        <result column="import_time" property="importTime" />
+        <result column="user_id" property="userId" />
+        <result column="is_delete" property="isDelete" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, book_name, import_path, index_url, cover_image, author_name, description, import_time, user_id, is_delete
+    </sql>
+
+</mapper>

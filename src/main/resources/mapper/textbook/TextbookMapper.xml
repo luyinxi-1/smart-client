@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.upc.modular.textbook.mapper.TextbookMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.upc.modular.textbook.entity.Textbook">
+        <result column="id" property="id" />
+        <result column="textbook_name" property="textbookName" />
+        <result column="type" property="type" />
+        <result column="description" property="description" />
+        <result column="textbook_publishing_house" property="textbookPublishingHouse" />
+        <result column="textbook_publishing_time" property="textbookPublishingTime" />
+        <result column="textbook_author_id" property="textbookAuthorId" />
+        <result column="textbook_version" property="textbookVersion" />
+        <result column="release_status" property="releaseStatus" />
+        <result column="review_status" property="reviewStatus" />
+        <result column="creator" property="creator" />
+        <result column="add_datetime" property="addDatetime" />
+        <result column="operator" property="operator" />
+        <result column="operation_datetime" property="operationDatetime" />
+        <result column="H5_head_code" property="h5HeadCode" />
+        <result column="classification" property="classification" />
+        <result column="author_name" property="authorName" />
+        <result column="executive_editor" property="executiveEditor" />
+        <result column="textbook_english_name" property="textbookEnglishName" />
+        <result column="version_number" property="versionNumber" />
+        <result column="textbook_picture" property="textbookPicture" />
+        <result column="belong_institution_id" property="belongInstitutionId" />
+    </resultMap>
+    <select id="getOneTextbookDetails" resultType="com.upc.modular.textbook.param.TextbookPageReturnParam">
+        SELECT
+            t.textbook_id AS textbookId,
+            t.id,
+            t.textbook_name,
+            t.type,
+            t.description,
+            t.textbook_publishing_house,
+            t.textbook_publishing_time,
+            t.textbook_version,
+            t.release_status,
+            t.review_status,
+            t.classification,
+            t.author_name,
+            t.executive_editor,
+            t.textbook_english_name,
+            t.version_number,
+            t.textbook_picture,
+            t.creator,
+            t.add_datetime,
+            t.operator,
+            t.operation_datetime,
+            t.belong_institution_id
+        FROM
+            textbook t
+        WHERE
+            t.textbook_id = #{textbookId}
+          AND t.user_id = #{currentUserId}
+    </select>
+<!--    <select id="getOneTextbookDetails" resultType="com.upc.modular.textbook.param.TextbookPageReturnParam">
+        SELECT
+            t.id,
+            t.textbook_name,
+            t.type,
+            t.description,
+            t.textbook_publishing_house,
+            t.textbook_publishing_time,
+            t.textbook_version,
+            t.release_status,
+            t.review_status,
+            t.classification,
+            t.author_name,
+            t.executive_editor,
+            t.textbook_english_name,
+            t.version_number,
+            t.textbook_picture,
+            t.creator,
+            t.add_datetime,
+            t.operator,
+            t.operation_datetime,
+            t.belong_institution_id
+        FROM
+            textbook t
+        WHERE
+            t.textbook_id = #{textbookId}
+            AND t.user_id = #{currentUserId}
+    </select>-->
+    <select id="selectByTextbookIds"
+            parameterType="java.util.List"
+            resultType="com.upc.modular.textbook.entity.IdTextbook">
+        SELECT
+        t.id,
+        t.textbook_name,
+        t.type,
+        t.description,
+        t.textbook_publishing_house,
+        t.textbook_publishing_time,
+        t.textbook_author_id,
+        t.textbook_version,
+        t.release_status,
+        t.review_status,
+        t.h5_head_code,
+        t.classification,
+        t.author_name,
+        t.executive_editor,
+        t.textbook_english_name,
+        t.version_number,
+        t.textbook_picture,
+        t.belong_institution_id,
+        t.creator,
+        t.add_datetime,
+        t.operator,
+        t.operation_datetime,
+        -- 这两列专门给 IdTextbook 里的字段用
+        t.user_id     AS userid,
+        t.textbook_id AS textbookid
+        FROM textbook t
+        WHERE t.textbook_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+
+
+</mapper>

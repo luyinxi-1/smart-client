@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: jdbc:sqlite:${user.home}/.SmartTextbook/client.db
+    driver-class-name: org.sqlite.JDBC
+  profilesActive: prod
+
+# 待修改
+baseurl: http://60.217.78.134:8090
+#baseurl: http://10.0.5.21:8088
+#baseurl: http://127.0.0.1:8090
+#服务器IP
+
+
+proxy:
+  # 未命中白名单时要转发到的上游服务
+  # 待修改
+  upstream: http://60.217.78.134:8090
+  #upstream: http://10.0.5.21:8088
+  #upstream: http://127.0.0.1:8090
+  #服务器IP

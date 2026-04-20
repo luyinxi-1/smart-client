@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.upc.modular.materials.mapper.MaterialsTextbookMappingMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.upc.modular.materials.entity.MaterialsTextbookMapping">
+        <id column="id" property="id" />
+        <result column="material_id" property="materialId" />
+        <result column="textbook_id" property="textbookId" />
+        <result column="chapter_name" property="chapterName" />
+        <result column="add_datetime" property="addDatetime" />
+        <result column="view_count" property="viewCount" />
+        <result column="download_count" property="downloadCount" />
+        <result column="creator" property="creator" />
+        <result column="operator" property="operator" />
+        <result column="operation_datetime" property="operationDatetime" />
+        <result column="chapter_id" property="chapterId" />
+        <result column="chapter_id2" property="chapterId2" />
+    </resultMap>
+
+    <select id="getPage" resultType="com.upc.modular.materials.controller.param.vo.MaterialsTextbookMappingReturnParam">
+        SELECT
+        m.id,
+        m.material_id,
+        m.textbook_id,
+        m.chapter_id AS chapterId,
+        t.name,
+        t.type,
+        m.chapter_name,
+        m.add_datetime
+        FROM
+        materials_textbook_mapping m
+        LEFT JOIN teaching_materials t ON m.material_id = t.id
+        WHERE
+        m.textbook_id = #{param.textbookId}
+        <if test="param.chapterId != null">
+            AND m.chapter_id = #{param.chapterId}
+        </if>
+        <if test="param.materialName != null and param.materialName != ''">
+            and t.name like concat('%',#{param.materialName},'%')
+        </if>
+        ORDER BY m.chapter_name ASC
+    </select>
+</mapper>

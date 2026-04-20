@@ -1,0 +1,22 @@
+spring:
+  datasource:
+      username: root
+      password: Qiaolian@888
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://13.13.60.105:3306/smart_textbook_client?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false&allowMultiQueries=true&rewriteBatchedStatements=true
+
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher # 确保使用 AntPathMatcher 进行路径匹配
+knife4j:
+  enable: true           # 开启 Knife4j
+  production: false      # 生产环境关闭文档时可改为 true
+
+# 待修改
+baseurl: http://localhost:8090
+
+proxy:
+  # 未命中白名单时要转发到的上游服务
+  # 待修改
+  upstream: http://127.0.0.1:8090
+  #upstream: http://60.217.78.134:8090
